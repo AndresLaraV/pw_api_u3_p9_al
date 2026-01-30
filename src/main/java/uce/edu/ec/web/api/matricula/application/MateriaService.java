@@ -30,38 +30,36 @@ public class MateriaService {
 
     @Transactional
     public void actualizar(Integer id, Materia materia) {
-        Materia m = this.consultarPorId(id);
-        m.setNombre(materia.getNombre());
-        m.setDescripcion(materia.getDescripcion());
-        m.setCreditos(materia.getCreditos());
+        Materia mat = this.consultarPorId(id);
+        mat.setNombre(materia.getNombre());
+        mat.setCodigo(materia.getCodigo());
+        mat.setCreditos(materia.getCreditos());
+        mat.setDescripcion(materia.getDescripcion());
+        // Se actualiza por el dirty checking
     }
 
     @Transactional
     public void actualizarParcial(Integer id, Materia materia) {
-        Materia m = this.consultarPorId(id);
+        Materia mat = this.consultarPorId(id);
         if (materia.getNombre() != null) {
-            m.setNombre(materia.getNombre());
+            mat.setNombre(materia.getNombre());
         }
-        if (materia.getDescripcion() != null) {
-            m.setDescripcion(materia.getDescripcion());
+        if (materia.getCodigo() != null) {
+            mat.setCodigo(materia.getCodigo());
         }
         if (materia.getCreditos() != null) {
-            m.setCreditos(materia.getCreditos());
+            mat.setCreditos(materia.getCreditos());
         }
+        if (materia.getDescripcion() != null) {
+            mat.setDescripcion(materia.getDescripcion());
+        }
+        // Se actualiza por el dirty checking
 
     }
 
     @Transactional
     public void eliminar(Integer id) {
         this.materiaRepository.deleteById(id.longValue());
-    }
-
-    public List<Materia> buscarPorNombre(String nombre) {
-        return this.materiaRepository.find("nombre", nombre).list();
-    }
-
-    public Materia buscarPorCodigo(String codigo) {
-        return this.materiaRepository.find("codigo", codigo).firstResult();
     }
 
 }
