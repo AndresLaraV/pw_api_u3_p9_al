@@ -9,21 +9,20 @@ import uce.edu.ec.web.api.matricula.domain.Materia;
 import uce.edu.ec.web.api.matricula.infraestructure.MateriaRepository;
 
 @ApplicationScoped
+@Transactional
 public class MateriaService {
 
     @Inject
     private MateriaRepository materiaRepository;
 
-    public List<Materia> listarTodos() {
+    public List<Materia> listarTodas() {
         return this.materiaRepository.listAll();
-
     }
 
     public Materia consultarPorId(Integer id) {
         return this.materiaRepository.findById(id.longValue());
     }
 
-    @Transactional
     public void crear(Materia materia) {
         this.materiaRepository.persist(materia);
     }
@@ -33,9 +32,8 @@ public class MateriaService {
         Materia mat = this.consultarPorId(id);
         mat.setNombre(materia.getNombre());
         mat.setCodigo(materia.getCodigo());
-        mat.setCreditos(materia.getCreditos());
         mat.setDescripcion(materia.getDescripcion());
-        // Se actualiza por el dirty checking
+        mat.setTipo(materia.getTipo());
     }
 
     @Transactional
@@ -47,19 +45,25 @@ public class MateriaService {
         if (materia.getCodigo() != null) {
             mat.setCodigo(materia.getCodigo());
         }
-        if (materia.getCreditos() != null) {
-            mat.setCreditos(materia.getCreditos());
-        }
         if (materia.getDescripcion() != null) {
             mat.setDescripcion(materia.getDescripcion());
         }
-        // Se actualiza por el dirty checking
-
+        if (materia.getTipo() != null) {
+            mat.setTipo(materia.getTipo());
+        }
     }
 
     @Transactional
     public void eliminar(Integer id) {
         this.materiaRepository.deleteById(id.longValue());
+    }
+
+    public Materia encontrarPorNombre(String nombre) {
+        return this.materiaRepository.buscarPorNombre(nombre);
+    }
+
+    public Materia encontrarPorTipo(String tipo) {
+        return this.materiaRepository.buscarPorTipo(tipo);
     }
 
 }

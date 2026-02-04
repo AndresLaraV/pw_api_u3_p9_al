@@ -7,21 +7,25 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import jakarta.xml.bind.annotation.XmlRootElement;
 
-@XmlRootElement
 @Entity
-@Table(name = "Materia")
-@SequenceGenerator(name = "materia_seq", sequenceName = "materia_secuencia", allocationSize = 1)
+@Table(name = "materia")
+@SequenceGenerator(name = "materia_seq", sequenceName = "materia_sequence", allocationSize = 1)
 public class Materia extends PanacheEntityBase {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "materia_seq")
-    private Integer id;
+    public Integer id;
+
     private String nombre;
+
     private String codigo;
-    private Integer creditos;
+
     private String descripcion;
+
+    private String tipo;
+
+    // Getters y Setters
 
     public Integer getId() {
         return id;
@@ -47,20 +51,20 @@ public class Materia extends PanacheEntityBase {
         this.codigo = codigo;
     }
 
-    public Integer getCreditos() {
-        return creditos;
-    }
-
-    public void setCreditos(Integer creditos) {
-        this.creditos = creditos;
-    }
-
     public String getDescripcion() {
         return descripcion;
     }
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
 }
