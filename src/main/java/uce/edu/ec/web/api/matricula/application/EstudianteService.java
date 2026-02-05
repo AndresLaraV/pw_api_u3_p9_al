@@ -17,7 +17,7 @@ public class EstudianteService {
     private EstudianteRepository estudianteRepository;
 
     public List<EstudianteRepresentation> listarTodos() {
-        List<EstudianteRepresentation> list=new ArrayList<>();
+        List<EstudianteRepresentation> list = new ArrayList<>();
         for (Estudiante estudiante : this.estudianteRepository.listAll()) {
             list.add(this.mapperToEr(estudiante));
         }
@@ -63,16 +63,18 @@ public class EstudianteService {
         this.estudianteRepository.deleteById(id.longValue());
     }
 
-    public List<EstudianteRepresentation> buscarPorProvincia(String provincia, String genero) {
-        //return this.estudianteRepository.find("provincia", provincia).list();
-        List<EstudianteRepresentation> list=new ArrayList<>();
-        for (Estudiante estudiante : this.estudianteRepository.find("provincia = ?1 and genero = ?2", provincia, genero).list()) {
-            list.add(this.mapperToEr(estudiante));
-        }
-        return list;
+    public List<Estudiante> buscarPorProvincia(String provincia) {
+        return this.estudianteRepository.find("provincia", provincia).list();
+        // return this.estudianteRepository.find("provincia = ?1 and genero = ?2",
+        // provincia, genero).list();
     }
 
-    private EstudianteRepresentation mapperToEr(Estudiante est){
+    public List<Estudiante> buscarPorProvinciaGenero(String provincia, String genero) {
+        // return this.estudianteRepository.find("provincia", provincia).list();
+        return this.estudianteRepository.find("provincia = ?1 and genero = ?2", provincia, genero).list();
+    }
+
+    private EstudianteRepresentation mapperToEr(Estudiante est) {
         EstudianteRepresentation estRep = new EstudianteRepresentation();
         estRep.id = est.getId();
         estRep.nombre = est.getNombre();

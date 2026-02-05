@@ -1,15 +1,14 @@
 package uce.edu.ec.web.api.matricula.application.representation;
 
-public class LinkDto {
+public class LinkDTO {
+    public String href;
+    public String rel;
 
-    public String href; //url
-    public String rel; //nombre de la url
-
-    public LinkDto() {
+    public LinkDTO() {
         
     }
 
-    public LinkDto(String href, String rel) {
+    public LinkDTO(String href, String rel) {
         this.href = href;
         this.rel = rel;
     }

@@ -8,9 +8,13 @@ import uce.edu.ec.web.api.matricula.domain.Hijo;
 
 @ApplicationScoped
 public class HijoRepository implements PanacheRepository<Hijo> {
-
-    public List<Hijo> buscarPorIdEstudiante(Integer idEstudiante) {
-        return find("estudiante.id", idEstudiante).list();
+    
+    public List<Hijo> buscarPorIdDelEstudiante(Integer id) {
+        return find("estudiante.id", id).list();
     }
-
+    
+    public Hijo buscarPorIdDelEstudianteV2(Integer id) {
+        return find("estudiante.id", id).list().getFirst();
+    }
 }
+

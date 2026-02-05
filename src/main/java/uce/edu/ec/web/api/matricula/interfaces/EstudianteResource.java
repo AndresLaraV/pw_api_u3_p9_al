@@ -2,6 +2,7 @@ package uce.edu.ec.web.api.matricula.interfaces;
 
 import java.util.List;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -21,9 +22,12 @@ import uce.edu.ec.web.api.matricula.application.EstudianteService;
 import uce.edu.ec.web.api.matricula.application.HijoService;
 import uce.edu.ec.web.api.matricula.application.representation.EstudianteRepresentation;
 import uce.edu.ec.web.api.matricula.application.representation.HijoRepresentation;
-import uce.edu.ec.web.api.matricula.application.representation.LinkDto;
+import uce.edu.ec.web.api.matricula.application.representation.LinkDTO;
+import uce.edu.ec.web.api.matricula.domain.Estudiante;
 
 @Path("/estudiantes")
+@Consumes("application/json")
+@Produces("application/json")
 public class EstudianteResource {
 
     @Inject
@@ -33,47 +37,42 @@ public class EstudianteResource {
     private HijoService hijoService;
 
     @Context
-    private UriInfo uriInfo;
+    private UriInfo info;
 
     @GET
     @Path("")
+    @RolesAllowed("admin")
+    // @PermitAll
+    // esta produciendo, por eso esta mostrando
     @Produces(MediaType.APPLICATION_JSON)
-    public List<EstudianteRepresentation> listarTodos() {
-        System.out.println("Listar todos los estudiantes");
-        return this.estudianteService.listarTodos();
-
-    }
-
-    @GET
-    @Path("/provincia/genero")
-    @Produces(MediaType.APPLICATION_JSON)
-    public List<EstudianteRepresentation> buscarPorProvincia(@QueryParam("provincia") String provincia,
-            @QueryParam("genero") String genero) {
-        System.out.println("Listar por provincia y genero");
-        return this.estudianteService.buscarPorProvincia(provincia, genero);
+    public List<EstudianteRepresentation> encontrarTodos() {
+        return this.construirLinks(this.estudianteService.listarTodos());
     }
 
     @GET
     @Path("/{id}")
+    // @PermitAll
+    @RolesAllowed("admin")
     @Produces(MediaType.APPLICATION_JSON)
-    public EstudianteRepresentation consultarPorId(@PathParam("id") Integer iden) {
-        return this.construirLinks(this.estudianteService.consultarPorId(iden));
+    public EstudianteRepresentation consultarPoId(@PathParam("id") Integer idTest) {
+        return this.construirLinks(this.estudianteService.consultarPorId(idTest));
     }
 
     @POST
     @Path("")
+    @RolesAllowed("admin")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response guardar(EstudianteRepresentation estudiante) {
         this.estudianteService.crear(estudiante);
-        // Estan todos los codigos reservados "Response.status(Response.Status."
         return Response.status(Response.Status.CREATED).entity(estudiante).build();
     }
 
     @PUT
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed("admin")
     @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public Response actualizar(@PathParam("id") Integer id, EstudianteRepresentation estudiante) {
         this.estudianteService.actualizar(id, estudiante);
         return Response.status(209).entity(estudiante).build();
@@ -81,34 +80,73 @@ public class EstudianteResource {
 
     @PATCH
     @Path("/{id}")
+    @RolesAllowed("admin")
     @Consumes(MediaType.APPLICATION_JSON)
     public void actualizarParcial(@PathParam("id") Integer id, EstudianteRepresentation estudiante) {
         this.estudianteService.actualizarParcial(id, estudiante);
-
     }
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed("admin")
     public void borrar(@PathParam("id") Integer id) {
         this.estudianteService.eliminar(id);
     }
 
     @GET
-    @Path("/{id}/hijos")
+    @Path("/provincia")
+    @RolesAllowed("admin")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<HijoRepresentation> buscarPorIdEstudiante(@PathParam("id") Integer id) {
-        return this.hijoService.buscarPorIdEstudiante(id);
+    public List<Estudiante> buscarPorProvincia(@QueryParam("provincia") String provincia) {
+        return this.estudianteService.buscarPorProvincia(provincia);
     }
 
+    @GET
+    @Path("/provincia/genero")
+    @RolesAllowed("admin")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Estudiante> buscarPorProvinciaGenero(@QueryParam("provincia") String provincia,
+            @QueryParam("genero") String genero) {
+        return this.estudianteService.buscarPorProvinciaGenero(provincia, genero);
+    }
+
+    @GET
+    @Path("/{id}/hijos")
+    @RolesAllowed("admin")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<HijoRepresentation> buscarPorIdDelEstudiante(@PathParam("id") Integer id) {
+        return this.hijoService.buscarPorIdDelEstudiante(id);
+    }
+
+
     private EstudianteRepresentation construirLinks(EstudianteRepresentation er) {
-        String self = this.uriInfo.getBaseUriBuilder().path(EstudianteResource.class).path(String.valueOf(er.id))
+        String self = this.info.getBaseUriBuilder().path(EstudianteResource.class).path(String.valueOf(er.getId()))
                 .build().toString();
 
-        String hijos = this.uriInfo.getBaseUriBuilder().path(EstudianteResource.class).path(String.valueOf(er.id))
+        String hijos = this.info.getBaseUriBuilder().path(EstudianteResource.class).path(String.valueOf(er.getId()))
                 .path("hijos").build().toString();
 
-        er.links = List.of(new LinkDto(self, "self"), new LinkDto(hijos, "hijos"));
+        er.setLinks(List.of(new LinkDTO(self, "self"), new LinkDTO(hijos, "hijos")));
         return er;
     }
 
+    private List<EstudianteRepresentation> construirLinks(List<EstudianteRepresentation> estudiantes) {
+        for (EstudianteRepresentation er : estudiantes) {
+            String self = this.info.getBaseUriBuilder()
+                    .path(EstudianteResource.class)
+                    .path(String.valueOf(er.getId()))
+                    .build()
+                    .toString();
+
+            String hijos = this.info.getBaseUriBuilder()
+                    .path(EstudianteResource.class)
+                    .path(String.valueOf(er.getId()))
+                    .path("hijos")
+                    .build()
+                    .toString();
+
+            er.setLinks(List.of(new LinkDTO(self, "self"), new LinkDTO(hijos, "hijos")));
+        }
+        return estudiantes;
+    }
 }

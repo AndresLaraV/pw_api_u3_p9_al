@@ -2,8 +2,6 @@ package uce.edu.ec.web.api.matricula.interfaces;
 
 import java.util.List;
 
-import javax.print.attribute.standard.Media;
-
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
